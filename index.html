@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор квадратного уравнения</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eef2ff; color: #18243d; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 480px; margin: 32px auto; padding: 24px; background: white; border-radius: 20px; box-shadow: 0 8px 32px #23356618; }
+    h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 12px; }
+    .formula { background: #eef2ff; padding: 12px; border-radius: 10px; text-align: center; font-size: 1.3rem; }
+    label { display: block; margin-top: 14px; font-weight: 600; }
+    input, button { font: inherit; width: 100%; border-radius: 10px; padding: 12px; }
+    input { border: 1px solid #aab5ca; margin-top: 4px; }
+    button { margin-top: 20px; border: 0; background: #364cbb; color: white; font-weight: 600; cursor: pointer; }
+    button:hover { background: #263b9f; }
+    #result { margin-top: 20px; padding: 16px; background: #f2f5ff; border-radius: 10px; overflow-wrap: anywhere; }
+    #result p { margin: 4px 0; }
+    @media (max-width: 520px) { main { margin: 12px; padding: 20px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Квадратное уравнение</h1>
+    <p class="formula">ax² + bx + c = 0</p>
+    <form id="calculator">
+      <label for="a">a</label>
+      <input id="a" type="number" step="any" value="1" required>
+      <label for="b">b</label>
+      <input id="b" type="number" step="any" value="5" required>
+      <label for="c">c</label>
+      <input id="c" type="number" step="any" value="6" required>
+      <button type="submit">Найти x</button>
+    </form>
+    <section id="result" aria-live="polite" hidden></section>
+  </main>
+  <script>
+    const form = document.getElementById('calculator');
+    const result = document.getElementById('result');
+    const format = n => Number(n.toPrecision(12)).toString();
+    function show(lines) {
+      result.replaceChildren();
+      for (const line of lines) {
+        const p = document.createElement('p');
+        p.textContent = line;
+        result.appendChild(p);
+      }
+      result.hidden = false;
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const [a, b, c] = ['a', 'b', 'c'].map(id => document.getElementById(id).valueAsNumber);
+      if (![a, b, c].every(Number.isFinite)) return show(['Введите три числа.']);
+      if (a === 0) return show(['Для квадратного уравнения a должно быть не равно 0.']);
+      const d = b * b - 4 * a * c;
+      if (!Number.isFinite(d)) return show(['Числа слишком большие для вычисления.']);
+      const lines = ['D = b² − 4ac = ' + format(d)];
+      if (d > 0) {
+        lines.push('x₁ = ' + format((-b + Math.sqrt(d)) / (2 * a)));
+        lines.push('x₂ = ' + format((-b - Math.sqrt(d)) / (2 * a)));
+      } else if (d === 0) {
+        lines.push('x = ' + format(-b / (2 * a)));
+      } else {
+        lines.push('Действительных корней нет.');
+      }
+      show(lines);
+    });
+  </script>
+</body>
+</html>
